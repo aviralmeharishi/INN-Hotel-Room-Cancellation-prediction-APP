@@ -1,68 +1,69 @@
+<div align="center">
 
+# 🏨 INN Hotel: Cancellation Predictor
 
-# 🚫 Cancellations Costing Hotels? Not Anymore! 🏨
+**Type in a booking, get the chance that it will be cancelled.**
 
-## App Link = [Check it here](https://gij9bnhtqtz6kmfsyp7pyd.streamlit.app/)
+### 🚀 [**Open the live app**](https://gij9bnhtqtz6kmfsyp7pyd.streamlit.app/)
 
-
-## Introducing the **Hotel Booking Cancellation Predictor** 🎯
-
-Welcome! This isn't just a project; it's a solution designed to tackle a major challenge in the hospitality industry: unpredictable cancellations. By leveraging the power of machine learning, this predictor empowers hotels to anticipate booking cancellations, drastically reduce financial losses, and optimize resource planning. It's about turning uncertainty into strategy! 💡
-
-## ✨ Project at a Glance
-
-Built on extensive historical booking data, this project dives deep into patterns to forecast cancellation likelihood. Through meticulous EDA, smart preprocessing, and the robust performance of XGBoost, we've created a reliable classification model ready to make a real-world impact.
-
-**🚀 Powered By**:
-* Python 🐍 (The backbone)
-* Pandas & NumPy 📊 (Data Mastery)
-* Matplotlib & Seaborn 📈 (Visual Insights)
-* Scikit-learn 🛠️ (ML Toolkit)
-* XGBoost 🌲 (High-Performance Modeling)
-* Streamlit 🌐 (Interactive Web App)
-
-## 💎 Standout Features
-
-* 🔍 **Deep-Dive EDA**: Uncovering hidden drivers behind cancellations.
-* ⚖️ **Smart Imbalance Handling**: Ensuring fair and effective model learning.
-* 🧠 **Optimized XGBoost Model**: Delivering high accuracy where it matters.
-* 🌍 **Live, Interactive Web App**: See the predictor in action!
-
-## 🔥 Performance Highlights
-
-Our XGBoost model demonstrates strong predictive power:
-
-| Metric        | Score  | *What it means:* |
-|---------------|--------|-------------------|
-| Accuracy      | **0.77**   | Overall correct predictions |
-| F1-Score      | **0.69**   | Balance between precision and recall (good for imbalanced data) |
-| ROC-AUC Score | **0.83**   | Model's ability to distinguish between classes |
-
-## 🔑 Key Discoveries from the Data
-
-Exploring the data revealed fascinating insights crucial for prediction:
-
-* 🏢 **City vs. Resort**: City hotels face a higher cancellation risk.
-* ⏰ **Lead Time Impact**: Longer booking lead times correlate with increased cancellations.
-* 👥 **Group Dynamics**: Group bookings exhibit distinct cancellation behaviors compared to individuals.
-* 🌎 **Geographic Patterns**: Guests from specific regions, like Portugal, showed unique trends.
-
-## roadmap: What's Next?
-
-The future is bright for this predictor:
-
-* ⏱ **Real-Time Learning**: Implementing continuous model retraining with new data.
-* 📍 **Regional Deep Dives**: Developing granular insights based on customer origin.
-* 📱 **Seamless Integration**: Building tools for easy adoption by hotel staff.
-
-## 👋 Connect with Me
-
-Hey there! I'm **Aviral Meharishi**, driven by a passion for Data Science and building impactful solutions. Let's connect!
-
-📧 [aviralmeharishi@gmail.com](mailto:aviralmeharishi@gmail.com)
-🔗 [LinkedIn](https://www.linkedin.com/in/aviralmeharishi)
-💻 [GitHub](https://github.com/aviralmeharishi)
+</div>
 
 ---
 
-Made with ❤️ and intelligent algorithms!
+## ❓ The problem
+
+INN Hotels loses about **1 in 3 bookings** to cancellations. If the hotel knows which bookings are risky, it can overbook smartly, ask for a deposit or call the guest.
+
+## 🧪 What the app does
+
+You enter 11 details of a booking: lead time, price, booking type, adults, special requests, weekend and week nights, parking, and the arrival month, day and weekday. The model gives back the **probability of cancellation** and a clear verdict.
+
+Try a booking made 5 days ahead with 2 special requests, then one made 250 days ahead with none, and compare the two chances.
+
+## ✨ What drives cancellations
+
+These come from the 27,093 past bookings (Jan 2021 – Jun 2022):
+
+| Factor | Cancellation rate |
+|---|---|
+| ⏳ Booked 0–30 days ahead | 15% |
+| ⏳ Booked more than 180 days ahead | **76%** |
+| 🙋 No special requests | 42% |
+| 🙋 2 special requests | 13% |
+| 🚗 Asked for a parking space | **8%** (vs 33% without) |
+
+Guests who ask for something are invested in the stay. Bookings made far in advance are the riskiest.
+
+## 🧠 How the model was built
+
+- **Model:** XGBoost classifier, trained on 18 months of bookings.
+- **Preparation:** lead time and price are Yeo-Johnson transformed (`transformer.pkl`), and the arrival date is split into weekday, month and day.
+- **Full story:** the data exploration, statistical tests and the comparison of 11 models are in the [Hotel Cancellation case study](https://github.com/aviralmeharishi/Machine-Learning/tree/main/Hotel%20Cancellation).
+
+> [!NOTE]
+> That case study found that a very heavily tuned XGBoost looks great on past data but drops on newer bookings, while a simpler XGBoost or a soft-voting model holds up better. Keep that in mind before using any single score from this model as a promise.
+
+## 📁 Files
+
+| File | What it is |
+|---|---|
+| `app.py` | The Streamlit app |
+| `final_model_xgb.pkl` | The trained XGBoost model |
+| `transformer.pkl` | The Yeo-Johnson transformer for lead time and price |
+| `INNHotelsGroup_pastdata.csv` | Bookings from Jan 2021 – Jun 2022 (training data) |
+| `INNHotelsGroup_newdata.csv` | Bookings from Jul 2022 – Sep 2022 (test data) |
+
+## ▶️ Run it yourself
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+---
+
+<div align="center">
+
+Built by **[Aviral Meharishi](https://github.com/aviralmeharishi)** · [LinkedIn](https://www.linkedin.com/in/aviralmeharishi)
+
+</div>
