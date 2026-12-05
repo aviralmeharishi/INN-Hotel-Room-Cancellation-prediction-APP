@@ -5,33 +5,25 @@ import streamlit as st
 
 st.set_page_config(page_title="INN Hotel Cancellation Predictor", page_icon="🏨")
 
-# Same column names and order the model was trained on
+# Same columns, same order as in train_model.py
 COLUMNS = [
     "lead_time", "market_segment_type", "no_of_special_requests", "avg_price_per_room",
     "no_of_adults", "no_of_weekend_nights", "required_car_parking_space",
-    "no_of_week_nights", "arrival_weekday", "arrival_month", "arrival_day",
+    "no_of_week_nights", "arrival_month",
 ]
-WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
 
 
 @st.cache_resource
-def load_files():
-    with open("final_model_xgb.pkl", "rb") as f:
-        model = pickle.load(f)
-    with open("transformer.pkl", "rb") as f:
-        power_transformer = pickle.load(f)
-    return model, power_transformer
+def load_model():
+    with open("model.pkl", "rb") as f:
+        return pickle.load(f)
 
 
 def cancel_chance(booking):
-    model, power_transformer = load_files()
-
-    # lead time and price were Yeo-Johnson transformed during training
     row = pd.DataFrame([booking], columns=COLUMNS)
-    row[["lead_time", "avg_price_per_room"]] = power_transformer.transform(
-        row[["lead_time", "avg_price_per_room"]]
-    )
-    return float(model.predict_proba(row)[:, 1][0])
+    return float(load_model().predict_proba(row)[:, 1][0])
 
 
 st.title("🏨 INN Hotel Group")
@@ -48,9 +40,7 @@ with col2:
     weekend_nights = st.number_input("Weekend nights", min_value=0, max_value=10, value=1)
     week_nights = st.number_input("Week nights", min_value=0, max_value=20, value=2)
     parking = st.selectbox("Parking space included?", ["No", "Yes"])
-    month = st.slider("Arrival month", 1, 12, 7)
-    day = st.slider("Arrival day", 1, 31, 15)
-    weekday = st.selectbox("Arrival weekday", WEEKDAYS)
+    month = st.selectbox("Arrival month", MONTHS, index=6)
 
 if st.button("Predict", type="primary"):
     booking = [
@@ -62,9 +52,7 @@ if st.button("Predict", type="primary"):
         weekend_nights,
         1 if parking == "Yes" else 0,
         week_nights,
-        WEEKDAYS.index(weekday),
-        month,
-        day,
+        MONTHS.index(month) + 1,
     ]
     chance = cancel_chance(booking)
 
